@@ -21,7 +21,7 @@ except ImportError:
 # -----------------------------------------------------------------------
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-CHANGE-ME-BEFORE-PRODUCTION')
 
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['*']
 
@@ -129,7 +129,7 @@ CACHES = {
 # منلمسش الإنتاج خالص لحد ما نخلص كل التجارب. لازم يترجع لـ 41.33.60.43 (أو
 # يتشال الـ default خالص) قبل أي نشر حقيقي.
 # -----------------------------------------------------------------------
-SAS4_BASE_URL = os.environ.get('SAS4_BASE_URL', 'http://192.168.211.211')
+SAS4_BASE_URL = os.environ.get('SAS4_BASE_URL', 'http://41.33.60.43')
 SAS4_AES_KEY = os.environ.get('SAS4_AES_KEY', 'abcdefghijuklmno0123456789012345')
 SAS4_MANAGER_USERNAME = os.environ.get('SAS4_MANAGER_USERNAME', '')
 SAS4_MANAGER_PASSWORD = os.environ.get('SAS4_MANAGER_PASSWORD', '')
