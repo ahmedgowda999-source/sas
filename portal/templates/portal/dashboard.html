@@ -1,0 +1,488 @@
+{% extends "portal/base.html" %}
+{% load static %}
+
+{% block title %}حسابى - SAS PAY{% endblock %}
+
+{% block content %}
+
+<!-- الهيدر -->
+<div class="container-fluid card mb-3 px-3 py-2 account-header">
+    <div class="row">
+        <div class="col d-flex justify-content-between align-items-center">
+            <p class="h4 text-dark mb-0">
+                <i class="fa fa-user-circle-o" aria-hidden="true"></i>&nbsp;
+                مرحبا {{ account.name }} ({{ account.account_id }})
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+
+        <!-- استهلاك الحساب -->
+        <div class="col-md-6">
+            <div class="card shadow-sm m-2" style="min-height:158px;">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa fa-line-chart" aria-hidden="true"></i>&nbsp;استهلاك الحساب</h5>
+
+                    {% if usage.quota_available %}
+                        <p class="card-text">
+                            <span>
+                                متبقى <span class="fw-bold fs-5">{{ usage.remaining_gb }} جيجا</span>
+                                من اصل <span class="fw-bold fs-5">{{ usage.total_gb }} جيجا</span>
+                            </span>
+                        </p>
+                        <div class="progress" style="height:7px;">
+                            <div class="progress-bar bg-danger" role="progressbar"
+                                 style="width:{{ usage.percent_remaining }}%;"
+                                 aria-valuenow="{{ usage.percent_remaining }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    {% else %}
+                        <p class="card-text text-muted small">
+                            <i class="fa fa-info-circle" aria-hidden="true"></i>
+                            بيانات الكوتة والنسبة المئوية قيد التطوير - لسه مفيش endpoint
+                            مؤكد بيجيبها مباشرة من سيرفر SAS4 (راجع التوثيق).
+                        </p>
+                    {% endif %}
+
+                    {% if usage.days_to_renew is not None %}
+                    <p class="card-text mt-2">
+                        <span class="fw-bold fs-5">{{ usage.days_to_renew }}</span>
+                        يوم حتى موعد التجديد القادم
+                    </p>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- نظامك الحالي -->
+        <div class="col-md-6">
+            <div class="card shadow-sm m-2" style="min-height:158px;">
+                <div class="card-body">
+                    <div class="text-center d-flex justify-content-between">
+                        <h5><i class="fa fa-linux" aria-hidden="true"></i>&nbsp;نظامك الحالى</h5>
+                        {% if current_package.is_active %}
+                            <h5 class="text-success fw-bold">اشتراك فعال</h5>
+                        {% else %}
+                            <h5 class="text-danger fw-bold">اشتراك منتهي</h5>
+                        {% endif %}
+                    </div>
+                    <h5 class="text-center mt-1 mb-3 fw-bold">{{ current_package.name }}</h5>
+                    <div class="text-center d-flex justify-content-around flex-wrap gap-2">
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#activateModal"
+                                class="btn btn-danger btn-sm" style="border-radius:8px;">
+                            <i class="fa fa-bolt" aria-hidden="true"></i>&nbsp;تفعيل الباقة
+                        </button>
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#changeProfileModal"
+                                class="btn btn-dark btn-sm" style="border-radius:8px;">
+                            <i class="fa fa-exchange" aria-hidden="true"></i>&nbsp;تغيير الباقة
+                        </button>
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#extendModal"
+                                class="btn btn-dark btn-sm w-100" style="border-radius:8px;">
+                            <i class="fa fa-puzzle-piece" aria-hidden="true"></i>&nbsp;الباقات الاضافية
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الرصيد -->
+    <div class="row">
+        <div class="col">
+            <div data-bs-toggle="modal" data-bs-target="#chargeModal" role="button" class="card shadow-sm m-2">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa fa-dollar" aria-hidden="true"></i>&nbsp;الرصيد</h5>
+                    <h5 class="text-center fw-bold">{{ account.balance }} {{ account.currency }}</h5>
+                    <div class="text-end">
+                        <a href="#" class="text-danger">شحن&nbsp;<i class="fa fa-chevron-left" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="{% url 'portal:logout' %}" class="btn btn-danger mt-2 w-100" style="border-radius:8px;">
+        <i class="fa fa-sign-out" aria-hidden="true"></i>&nbsp;الدخول بحساب اخر
+    </a>
+</div>
+
+<!-- =====================================================================
+     مودال تفعيل الباقة - عمليات الدفع (شاشة 1)
+     ===================================================================== -->
+<div id="activateModal" class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="activateModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 id="activateModalLabel" class="modal-title fs-5">عمليات الدفع</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="kv-row">
+                    <span>الباقة الحالية</span>
+                    <span>{{ current_package.name }}</span>
+                </div>
+                {% if current_package.price %}
+                <div class="kv-row">
+                    <span>قيمة الباقة</span>
+                    <span>{{ current_package.price }} جنيه</span>
+                </div>
+
+                {% if estimated_total_with_tax %}
+                <div class="kv-row">
+                    <span>ضريبة شحن المحفظة</span>
+                    <span>2.5%</span>
+                </div>
+                <div class="kv-row kv-row-highlight">
+                    <span>المبلغ المطلوب دفعه</span>
+                    <span>{{ estimated_total_with_tax }} جنيه</span>
+                </div>
+                {% endif %}
+
+                <div class="wallet-grid mt-3">
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="activate" data-payment-type="vodafone_cash">
+                        <span class="wallet-icon vodafone_cash">ف</span>
+                        <p>فودافون كاش</p>
+                        <p class="wallet-price">دفع {{ estimated_total_with_tax|default:current_package.price }} جنيه</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="activate" data-payment-type="fawry">
+                        <span class="wallet-icon fawry">فو</span>
+                        <p>فورى</p>
+                        <p class="wallet-price">دفع {{ estimated_total_with_tax|default:current_package.price }} جنيه</p>
+                    </div>
+                    <div class="wallet-box js-balance-pay" role="button"
+                         data-process-type="activate" data-amount="{{ current_package.price }}">
+                        <span class="wallet-icon balance">ر</span>
+                        <p>رصيد الحساب</p>
+                        <p class="wallet-price">دفع {{ current_package.price }} جنيه</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="activate" data-payment-type="other_wallet">
+                        <span class="wallet-icon other_wallet">م</span>
+                        <p>محفظات اخرى</p>
+                        <p class="wallet-price">دفع {{ estimated_total_with_tax|default:current_package.price }} جنيه</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="activate" data-payment-type="etisalat_cash">
+                        <span class="wallet-icon etisalat_cash">ات</span>
+                        <p>اتصالات كاش</p>
+                        <p class="wallet-price">دفع {{ estimated_total_with_tax|default:current_package.price }} جنيه</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="activate" data-payment-type="orange_cash">
+                        <span class="wallet-icon orange_cash">او</span>
+                        <p>اورانج كاش</p>
+                        <p class="wallet-price">دفع {{ estimated_total_with_tax|default:current_package.price }} جنيه</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="activate" data-payment-type="visa">
+                        <span class="wallet-icon visa">V</span>
+                        <p>بطاقة بنكية</p>
+                        <p class="wallet-price">دفع {{ estimated_total_with_tax|default:current_package.price }} جنيه</p>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted small mt-2">تعذر تحديد سعر الباقة الحالية دلوقتي.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     مودال تغيير الخدمة (شاشة 2) - User API (change_profile_customer)
+     ===================================================================== -->
+<div id="changeProfileModal" class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="changeProfileModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 id="changeProfileModalLabel" class="modal-title fs-5">تغيير الخدمة</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="kv-row justify-content-center">
+                    <span>انت على باقة <strong>{{ current_package.name }}</strong></span>
+                </div>
+                {% if available_packages %}
+                <form class="mt-2" id="changeProfileForm">
+                    <label for="new_profile" class="form-label">اختر الباقة المراد التحويل اليها</label>
+                    <select class="form-select" id="new_profile" name="new_profile" required>
+                        <option value="">اختر الباقة</option>
+                        {% for p in available_packages %}
+                        <option value="{{ p.id }}">{{ p.name }} ({{ p.price }} جنيه)</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-dark w-100 mt-3">تأكيد التغيير</button>
+                </form>
+                {% else %}
+                <p class="text-muted small mt-3">مفيش باقات تانية متاحة للتحويل دلوقتي.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     مودال الباقات الاضافية / تمديد الباقة (شاشة 3)
+     ===================================================================== -->
+<div id="extendModal" class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="extendModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 id="extendModalLabel" class="modal-title fs-5">الباقات الاضافية</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="kv-row justify-content-center">
+                    <span>انت على باقة <strong>{{ current_package.name }}</strong></span>
+                </div>
+                {% if addon_packages %}
+                <div class="mt-3">
+                    <label for="extension_id" class="form-label">اختر باقة التمديد المطلوبة</label>
+                    <select class="form-select" id="extension_id" name="extension_id" required>
+                        <option value="">اختر الباقة</option>
+                        {% for a in addon_packages %}
+                        <option value="{{ a.id }}" data-price="{{ a.price }}" data-name="{{ a.name }}">{{ a.name }} ({{ a.price }} جنيه)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="extendPaymentSummary" class="d-none mt-3">
+                    <div class="kv-row justify-content-center">
+                        <span>باقة اضافية : <strong id="extendSummaryName"></strong></span>
+                    </div>
+                    <div class="kv-row">
+                        <span>ضريبة شحن المحفظة</span>
+                        <span>2.5%</span>
+                    </div>
+                    <div class="kv-row kv-row-highlight">
+                        <span>المبلغ المطلوب دفعه</span>
+                        <span id="extendSummaryTotal"></span>
+                    </div>
+
+                    <div class="wallet-grid mt-3">
+                        <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                             data-process-type="extend" data-payment-type="vodafone_cash">
+                            <span class="wallet-icon vodafone_cash">ف</span>
+                            <p>فودافون كاش</p>
+                            <p class="wallet-price extend-price-with-tax">-</p>
+                        </div>
+                        <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                             data-process-type="extend" data-payment-type="fawry">
+                            <span class="wallet-icon fawry">فو</span>
+                            <p>فورى</p>
+                            <p class="wallet-price extend-price-with-tax">-</p>
+                        </div>
+                        <div class="wallet-box js-balance-pay-extend" role="button">
+                            <span class="wallet-icon balance">ر</span>
+                            <p>رصيد الحساب</p>
+                            <p class="wallet-price extend-price-base">-</p>
+                        </div>
+                        <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                             data-process-type="extend" data-payment-type="other_wallet">
+                            <span class="wallet-icon other_wallet">م</span>
+                            <p>محفظات اخرى</p>
+                            <p class="wallet-price extend-price-with-tax">-</p>
+                        </div>
+                        <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                             data-process-type="extend" data-payment-type="etisalat_cash">
+                            <span class="wallet-icon etisalat_cash">ات</span>
+                            <p>اتصالات كاش</p>
+                            <p class="wallet-price extend-price-with-tax">-</p>
+                        </div>
+                        <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                             data-process-type="extend" data-payment-type="orange_cash">
+                            <span class="wallet-icon orange_cash">او</span>
+                            <p>اورانج كاش</p>
+                            <p class="wallet-price extend-price-with-tax">-</p>
+                        </div>
+                        <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                             data-process-type="extend" data-payment-type="visa">
+                            <span class="wallet-icon visa">V</span>
+                            <p>بطاقة بنكية</p>
+                            <p class="wallet-price extend-price-with-tax">-</p>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted small mt-3">مفيش باقات اضافية معروفة للباقة دي دلوقتي.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     مودال شحن الرصيد (تجريبي - لسه من غير بوابة دفع حقيقية)
+     ===================================================================== -->
+<div id="chargeModal" class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="chargeModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 id="chargeModalLabel" class="modal-title fs-5">عمليات الدفع</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="alert alert-info">
+                    <p class="text-secondary mb-1">رصيد الحساب الحالى</p>
+                    <p class="text-muted mb-0">{{ account.balance }} {{ account.currency }}</p>
+                </div>
+
+                <form id="chargeAmountForm" class="text-start mb-3">
+                    <label for="amount" class="form-label">الرصيد المطلوب اضافته</label>
+                    <input type="number" min="5" id="amount" name="amount" value="5" class="form-control text-center"
+                           data-fee-percent="{{ estimated_charge_fee_percent }}">
+                    <small class="text-muted">يجب ان لا يقل الرصيد المطلوب اضافته عن 5 جنيه</small>
+                </form>
+
+                <div id="chargeFeeSummary" class="kv-row-highlight text-center rounded p-3 mb-3">
+                    <p class="mb-1">السعر فى حالة الشحن بالمحفظات</p>
+                    <p class="fw-bold fs-5 mb-2 charge-total-wallet">-</p>
+                    <p class="mb-1">السعر فى حالة الشحن فورى</p>
+                    <p class="fw-bold fs-5 mb-2 charge-total-fawry">-</p>
+                    <p class="mb-1">السعر فى حالة الشحن بطاقة بنكية</p>
+                    <p class="fw-bold fs-5 mb-0 charge-total-card">-</p>
+                </div>
+
+                <p class="text-muted small">
+                    شحن الرصيد لسه من غير بوابة دفع حقيقية متصلة - الاختيار
+                    تحت للعرض بس دلوقتي.
+                </p>
+
+                <div class="wallet-grid">
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="charge_balance" data-payment-type="orange_cash">
+                        <span class="wallet-icon orange_cash">او</span>
+                        <p>اورانج كاش</p>
+                        <p class="wallet-price charge-price-wallet">-</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="charge_balance" data-payment-type="vodafone_cash">
+                        <span class="wallet-icon vodafone_cash">ف</span>
+                        <p>فودافون كاش</p>
+                        <p class="wallet-price charge-price-wallet">-</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="charge_balance" data-payment-type="fawry">
+                        <span class="wallet-icon fawry">فو</span>
+                        <p>فورى</p>
+                        <p class="wallet-price charge-price-fawry">-</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="charge_balance" data-payment-type="visa">
+                        <span class="wallet-icon visa">V</span>
+                        <p>بطاقة بنكية</p>
+                        <p class="wallet-price charge-price-card">-</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="charge_balance" data-payment-type="other_wallet">
+                        <span class="wallet-icon other_wallet">م</span>
+                        <p>محفظات اخرى</p>
+                        <p class="wallet-price charge-price-wallet">-</p>
+                    </div>
+                    <div class="wallet-box" role="button" data-bs-toggle="modal" data-bs-target="#payModal"
+                         data-process-type="charge_balance" data-payment-type="etisalat_cash">
+                        <span class="wallet-icon etisalat_cash">ات</span>
+                        <p>اتصالات كاش</p>
+                        <p class="wallet-price charge-price-wallet">-</p>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-link w-100 mt-3" data-bs-toggle="modal" data-bs-target="#chargeCardModal">
+                    شحن بكارت مسبق الدفع
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مودال شحن بكارت مسبق الدفع -->
+<div id="chargeCardModal" class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="chargeCardModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 id="chargeCardModalLabel" class="modal-title fs-5">من فضلك ادخل رقم الكارت</h1>
+                <button id="btn-close-charge" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="chargeCardForm">
+                <div class="modal-body">
+                    <label for="card_number" class="form-label">رقم الكارت</label>
+                    <input autofocus required type="number" id="card_number" name="card_number"
+                           placeholder="ادخل رقم الكارت" class="form-control text-center">
+                </div>
+                <div class="modal-footer d-flex justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">الغاء</button>
+                    <button type="submit" class="btn btn-primary fw-bold">شحن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     مودال تأكيد بيانات الدفع (شاشة 4) - لوسائل الدفع التجريبية (غير رصيد الحساب)
+     ===================================================================== -->
+<div id="payModal" class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="payModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div id="pay-modal-form-wrapper">
+                <div class="modal-header">
+                    <h1 id="payModalLabel" class="modal-title fs-5">من فضلك قم بتأكيد البيانات الاتية</h1>
+                    <button id="btn-close-payment" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="payForm">
+                    <input type="hidden" id="pay_process_type" name="process_type">
+                    <input type="hidden" id="pay_payment_type" name="payment_type">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="firstname" class="form-label">ادخل اسمك</label>
+                            <input required type="text" id="firstname" name="firstname"
+                                   value="{{ account.name }}" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone_contact" class="form-label">رقم هاتف للتواصل</label>
+                            <input dir="ltr" required type="tel" id="phone_contact" name="phone_contact"
+                                   value="{{ contact_phone }}" class="form-control text-center">
+                        </div>
+
+                        <div id="walletFieldsBlock" class="d-none">
+                            <ul class="transfer-hints">
+                                <li>هتدخل الرقم بتاع المحفظة اللى هتحول منه</li>
+                                <li>هيطلعلك صفحة فيها الارقام اللى تحول عليها</li>
+                                <li>هتحول نفس المبلغ بالضبط اللى هيطلع قدامك</li>
+                            </ul>
+                            <div class="mb-2">
+                                <label for="wallet_phone" class="form-label">رقم هاتف المحفظة</label>
+                                <input type="tel" dir="ltr" id="wallet_phone" name="wallet_phone" class="form-control text-center">
+                            </div>
+                            <ul class="transfer-hints">
+                                <li>لو هتحول انستا يبقى حط رقم الموبايل المربوط بالانستا</li>
+                            </ul>
+                        </div>
+                        <div class="alert alert-warning small mb-0">
+                            وسيلة الدفع دي لسه تجريبية (demo) - مفيش بوابة دفع حقيقية
+                            متصلة بيها دلوقتي.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">الغاء</button>
+                        <button type="submit" class="btn btn-primary">البدأ بعملية الدفع</button>
+                    </div>
+                </form>
+            </div>
+            <div id="payLoader" class="py-5 d-none">
+                <div class="loader"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'portal/js/dashboard.js' %}?v={% now 'U' %}"></script>
+{% endblock %}

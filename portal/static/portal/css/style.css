@@ -1,0 +1,321 @@
+/* =========================================================================
+   SAS PAY - i-Connect Network client portal
+   Design-phase stylesheet - يعيد نفس شكل التصميم الاصلي (الالوان و الاشكال)
+   ========================================================================= */
+
+:root {
+    --sp-danger: #dc3545;      /* الاحمر الاساسي (ازرار خطر / تحذير / تسجيل خروج) */
+    --sp-dark: #212529;        /* الاسود (ازرار ثانوية) */
+    --sp-success: #198754;     /* اخضر "اشتراك فعال" */
+    --sp-accent: #a6842c;      /* اللون الذهبي/الزيتي بتاع اسعار وسائل الدفع */
+    --sp-bg: #f4f5f7;          /* خلفية الصفحة */
+    --sp-card-radius: 9px;
+}
+
+body, h1, h2, h3, h4, h5, h6, * {
+    font-family: "Cairo", sans-serif;
+}
+
+body {
+    background-color: var(--sp-bg);
+}
+
+#app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* -------------------------------------------------------------------------
+   بطاقات عامة
+   ------------------------------------------------------------------------- */
+.card {
+    border: none;
+    border-radius: var(--sp-card-radius);
+}
+
+.shadow-sm {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06) !important;
+}
+
+/* -------------------------------------------------------------------------
+   صفحة تسجيل الدخول - Steps / Accordion
+   ------------------------------------------------------------------------- */
+.steps {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin: 2rem 0 1.5rem;
+}
+
+.steps progress#progress {
+    position: absolute;
+    top: 19px;
+    right: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    z-index: 0;
+}
+
+.steps progress#progress::-webkit-progress-bar {
+    background-color: #e2e2e2;
+    border-radius: 4px;
+}
+
+.steps progress#progress::-webkit-progress-value {
+    background-color: var(--sp-danger);
+    border-radius: 4px;
+    transition: width .3s ease;
+}
+
+.steps progress#progress::-moz-progress-bar {
+    background-color: var(--sp-danger);
+    border-radius: 4px;
+}
+
+.step-item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.step-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #d9d9d9;
+    background: #fff;
+    color: #9a9a9a;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.step-button[aria-expanded="true"] {
+    border-color: var(--sp-danger);
+    color: var(--sp-danger);
+}
+
+.step-button.done {
+    background-color: var(--sp-danger);
+    border-color: var(--sp-danger);
+    color: #fff;
+}
+
+.step-title {
+    margin-top: .4rem;
+    font-size: .8rem;
+    color: #6c757d;
+    text-align: center;
+}
+
+#accordionExample .card {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+    margin-bottom: 1rem;
+}
+
+#accordionExample .card-body {
+    padding: 1.5rem 1rem;
+}
+
+.btn-payment {
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background: #fafafa;
+    padding: 1rem;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: .35rem;
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.btn-payment:hover {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    transform: translateY(-1px);
+}
+
+.btn-payment p {
+    margin-bottom: .25rem;
+}
+
+/* -------------------------------------------------------------------------
+   لوحة الحساب (Dashboard)
+   ------------------------------------------------------------------------- */
+.account-header p {
+    font-weight: 600;
+}
+
+.progress {
+    border-radius: 6px;
+    background-color: #eee;
+}
+
+.text-success.fw-bold,
+.text-success {
+    color: var(--sp-success) !important;
+}
+
+/* بطاقة الرصيد - قابلة للضغط عليها */
+[role="button"] {
+    cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------
+   صفوف بيانات (الباقة الحالية / قيمة الباقة) داخل المودالز
+   ------------------------------------------------------------------------- */
+.kv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem 1rem;
+    background-color: #f5f5f7;
+    font-weight: 600;
+}
+
+.kv-row:nth-of-type(odd) {
+    background-color: #fbfbfc;
+}
+
+/* ازرار الدفع العريضة (دفع بالمحفظة / فورى / بطاقة بنكية) */
+.btn-pay-wide {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: .9rem 1rem;
+    background-color: #f0f0f2;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    color: var(--sp-accent);
+    margin-bottom: .6rem;
+}
+
+.btn-pay-wide:hover {
+    background-color: #e7e7ea;
+    color: var(--sp-accent);
+}
+
+/* صف "المبلغ المطلوب دفعه" - مميز بخلفية ذهبية فاتحة زي التصميم الأصلي */
+.kv-row-highlight {
+    background-color: #fdf6e5;
+}
+
+.kv-row-highlight span:last-child {
+    color: var(--sp-accent);
+    font-weight: 800;
+}
+
+/* شبكة المحافظ / وسائل الدفع */
+.wallet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .6rem;
+}
+
+@media (max-width: 480px) {
+    .wallet-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.wallet-box {
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    padding: 1rem .5rem;
+    text-align: center;
+    background: #fff;
+    cursor: pointer;
+}
+
+.wallet-box:hover {
+    border-color: #d8d8d8;
+    background-color: #fafafa;
+}
+
+.wallet-box img,
+.wallet-box .wallet-icon {
+    height: 2rem;
+    margin-bottom: .5rem;
+}
+
+.wallet-box p {
+    margin-bottom: .15rem;
+    font-size: .85rem;
+}
+
+.wallet-box .wallet-price {
+    font-weight: 700;
+}
+
+/* ايقونة بديلة للمحافظ (SVG بسيط بدل شعارات الشركات) */
+.wallet-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 700;
+    font-size: .8rem;
+    margin-bottom: .5rem;
+}
+
+.wallet-icon.vodafone_cash { background-color: #e60000; }
+.wallet-icon.orange_cash   { background-color: #ff7900; }
+.wallet-icon.etisalat_cash { background-color: #1a9c4b; }
+.wallet-icon.fawry,
+.wallet-icon.instapay      { background-color: #f7c600; color: #212529; }
+.wallet-icon.visa,
+.wallet-icon.card          { background-color: #1a1f71; }
+.wallet-icon.other_wallet,
+.wallet-icon.account_balance,
+.wallet-icon.balance       { background-color: #6c757d; }
+
+/* -------------------------------------------------------------------------
+   تنبيهات نصية (زي خطوات تحويل المحفظة في مودال الدفع)
+   ------------------------------------------------------------------------- */
+.transfer-hints {
+    list-style: none;
+    padding: 0;
+    margin: .5rem 0 1rem;
+    text-align: center;
+}
+
+.transfer-hints li {
+    color: var(--sp-danger);
+    font-size: .85rem;
+    line-height: 1.9;
+}
+
+/* -------------------------------------------------------------------------
+   سبينر / لودر عام
+   ------------------------------------------------------------------------- */
+.loader {
+    width: 42px;
+    height: 42px;
+    border: 4px solid #eee;
+    border-top-color: var(--sp-danger);
+    border-radius: 50%;
+    margin: 0 auto;
+    animation: sp-spin 1s linear infinite;
+}
+
+@keyframes sp-spin {
+    to { transform: rotate(360deg); }
+}

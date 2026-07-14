@@ -1,0 +1,107 @@
+{% extends "portal/base.html" %}
+{% load static %}
+
+{% block title %}تسجيل الدخول - SAS PAY{% endblock %}
+
+{% block content %}
+<h1 class="text-center">عملية تسجيل دخول سريعة</h1>
+
+<section>
+    <div class="container">
+        <div id="accordionExample" class="accordion">
+
+            <!-- مؤشر الخطوات -->
+            <div class="steps">
+                <progress id="progress" value="50" max="100"></progress>
+
+                <div class="step-item">
+                    <button type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"
+                            aria-expanded="false" aria-controls="collapseOne"
+                            class="step-button text-center done collapsed">1</button>
+                    <div class="step-title">الترخيص</div>
+                </div>
+
+                <div class="step-item">
+                    <button id="step2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo"
+                            aria-expanded="true" aria-controls="collapseTwo"
+                            class="step-button text-center">2</button>
+                    <div class="step-title">نوع الدخول</div>
+                </div>
+
+                <div class="step-item">
+                    <button disabled id="step3" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree"
+                            aria-expanded="false" aria-controls="collapseThree"
+                            class="step-button text-center collapsed">3</button>
+                    <div class="step-title">الدخول</div>
+                </div>
+            </div>
+
+            <!-- الخطوة 1: كود الشركة (الترخيص) -->
+            <div class="card">
+                <div id="headingOne"></div>
+                <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                    <div class="card-body">
+                        <form class="mb-3 text-center" id="licenseForm">
+                            <label for="license_id" class="form-label">ادخل كود الشركة</label>
+                            <input required type="number" id="license_id" name="license_id"
+                                   value="{{ default_license }}" placeholder="رقم الترخيص"
+                                   class="form-control text-center">
+                            <button type="submit" class="btn btn-warning mt-3">متابعة</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الخطوة 2: نوع الدخول -->
+            <div class="card">
+                <div id="headingTwo"></div>
+                <div id="collapseTwo" class="collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-center flex-wrap">
+                            <button type="button" id="loginByPhoneBtn" class="btn-payment btn btn-light" style="min-width:250px !important;">
+                                <i class="fa fa-mobile-phone fa-2x text-danger" aria-hidden="true"></i>
+                                <p class="mt-2">دخول برقم الهاتف</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الخطوة 3: الدخول برقم الهاتف -->
+            <div class="card">
+                <div id="headingThree"></div>
+                <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                    <div class="card-body">
+                        <form class="text-center" id="phoneLoginForm">
+                            <label for="phone" class="form-label">ادخل رقم الهاتف المسجل بحسابك</label>
+                            <input required type="tel" dir="ltr" id="phone" name="phone"
+                                   placeholder="01xxxxxxxxx" class="form-control text-center">
+                            <button type="submit" class="btn btn-danger mt-3">دخول</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- مودال اختيار الحساب (لما رقم الهاتف يكون مرتبط بأكتر من حساب) -->
+<div id="accModal" class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="accModalLabel">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 id="accModalLabel" class="modal-title fs-5">اختر الحساب</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center" id="accModalBody">
+                <p class="text-muted">هتظهر هنا الحسابات المرتبطة برقم الهاتف بعد ربط الـ API.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'portal/js/login.js' %}?v={% now 'U' %}"></script>
+{% endblock %}

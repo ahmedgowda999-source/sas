@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+
+{% block title %}تعذر تحميل البيانات - SAS PAY{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <i class="fa fa-exclamation-triangle fa-3x text-danger mb-3" aria-hidden="true"></i>
+    <h4>تعذر تحميل بيانات حسابك</h4>
+    <p class="text-muted">{{ error }}</p>
+    <a href="{% url 'portal:login' %}" class="btn btn-danger mt-2">
+        <i class="fa fa-sign-out" aria-hidden="true"></i>&nbsp;الرجوع لتسجيل الدخول
+    </a>
+</div>
+{% endblock %}
